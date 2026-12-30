@@ -1,5 +1,9 @@
 # BeautyFort API — Legacy Integration Review
 
+
+![BeautyFort review — documented workflow diagram](docs/portfolio-cover.svg)
+
+
 [العربية](README.ar.md) · English edition
 
 > **Status: legacy / integration disabled pending security rewrite. Do not deploy or activate as-is.**
