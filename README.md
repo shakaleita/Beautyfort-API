@@ -4,6 +4,8 @@
 
 This repository contains historic BeautyFort SOAP and WordPress/WooCommerce integration experiments. The existing plugin source identifies **Joe Carré** as its author, and some included examples and dependencies identify additional third-party authors. Retain original licensing and attribution when reviewing or adapting the code. Ownership of these original components must not be represented as the portfolio owner's original authorship.
 
+**Why review this archive?** It demonstrates a real engineering lesson: an integration is only as trustworthy as its credential handling and server-side authorization. Read the security findings and migration gates before considering any adaptation. This is a review-only archive, not a download-and-run product.
+
 ## Security status
 
 A former public browser-side admin script included a credential-like value and client-side SOAP authentication logic. The exposed string has been removed from the current JavaScript, but **removing it from a current file does not remove it from Git history, existing clones, or caches**. If it was a real credential, the corresponding provider credentials **must be revoked or rotated immediately**.
