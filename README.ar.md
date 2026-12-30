@@ -2,6 +2,10 @@
 
 # مراجعة تكامل BeautyFort
 
+
+![مخطط آلية عمل BeautyFort review](docs/portfolio-cover.svg)
+
+
 **الحلول الرقمية 9 | دراسة هندسية وأمنية**
 
 [النسخة الإنجليزية](README.md) · [المراجعة الأمنية](SECURITY_REVIEW.md)
