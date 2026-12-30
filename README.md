@@ -21,6 +21,17 @@ Read [SECURITY_REVIEW.md](SECURITY_REVIEW.md) for the findings and a safe migrat
 - `nusoap-0/` — third-party NuSOAP library
 - `example.php`, `index.html` and `js/` — earlier integration/demo experiments
 
+## Safe offline integration lab
+
+A new, independently written synthetic SOAP inventory reconciliation example demonstrates strict XML shape validation, duplicate SKU rejection, bounded input and a preview of stock differences without applying changes.
+
+```bash
+python lab/mock_inventory.py demo
+python lab/mock_inventory.py self-test
+```
+
+The fictional namespace and schema are **not** BeautyFort's actual provider contract. The lab makes no network requests and does not use original credentials, activate the plugin, modify inventory or remove any original attribution. The historical integration remains disabled and credential rotation remains a separate operator responsibility.
+
 ## Before re-enabling
 
 A modern replacement should use server-side secret storage and HTTPS, explicit request authorisation and nonce checks, strict validation, safe output escaping, provider API timeouts, tested error handling, compatible WordPress/WooCommerce APIs, and integration tests with mocked SOAP responses. Do not copy the old client-side signing workflow into a new system.
