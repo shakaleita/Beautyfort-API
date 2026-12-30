@@ -1,0 +1,25 @@
+name: Offline mock inventory checks
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'lab/**'
+      - '.github/workflows/mock-inventory.yml'
+  pull_request:
+    paths:
+      - 'lab/**'
+      - '.github/workflows/mock-inventory.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mock-lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python lab/mock_inventory.py self-test
+      - run: python lab/mock_inventory.py demo
