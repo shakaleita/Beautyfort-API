@@ -1,5 +1,7 @@
 # BeautyFort API — Legacy Integration Review
 
+[العربية](README.ar.md) · English edition
+
 > **Status: legacy / integration disabled pending security rewrite. Do not deploy or activate as-is.**
 
 This repository contains historic BeautyFort SOAP and WordPress/WooCommerce integration experiments. The existing plugin source identifies **Joe Carré** as its author, and some included examples and dependencies identify additional third-party authors. Retain original licensing and attribution when reviewing or adapting the code. Ownership of these original components must not be represented as the portfolio owner's original authorship.
