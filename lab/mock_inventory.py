@@ -35,6 +35,11 @@ def parse_snapshot(raw):
     if len(body)!=1 or body[0].tag!=MOCK+"StockSnapshot":
         raise ValueError("Only the fictional StockSnapshot contract is supported")
     snapshot=body[0]
+    for container in (root, body, snapshot, *snapshot):
+        if container.attrib or (container.text or "").strip() or any(
+            (child.tail or "").strip() for child in container
+        ):
+            raise ValueError("Unexpected attributes or text in stock response")
     if len(snapshot)>MAX_ITEMS:
         raise ValueError("Too many inventory entries")
     items={}
@@ -89,6 +94,18 @@ class Checks(unittest.TestCase):
             self.assertEqual(report['incoming_items'],2)
             self.assertFalse(report['applied'])
             self.assertEqual((a.read_bytes(),b.read_bytes()),before)
+    def test_unexpected_content(self):
+        for change in ("attribute", "text", "tail"):
+            root=ET.fromstring(fixture([("ABC",3)]))
+            if change=="attribute":
+                root[0][0].set("partial","true")
+            elif change=="text":
+                root[0].text="unexpected"
+            else:
+                root[0][0][0][0].tail="unexpected"
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                parse_snapshot(ET.tostring(root))
+
     def test_valid(self):
         self.assertEqual(parse_snapshot(fixture([("ABC",0),("DEF",42)])),{"ABC":0,"DEF":42})
     def test_duplicate(self):
