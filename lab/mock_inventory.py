@@ -78,6 +78,17 @@ def demo():
     return 0
 
 class Checks(unittest.TestCase):
+    def test_compare_files_without_mutation(self):
+        with tempfile.TemporaryDirectory() as folder:
+            a,b=Path(folder)/'reference.xml',Path(folder)/'incoming.xml'
+            a.write_bytes(fixture([('DEMO-A',10)]))
+            b.write_bytes(fixture([('DEMO-A',7),('DEMO-B',2)]))
+            before=a.read_bytes(),b.read_bytes()
+            report=compare_files(a,b)
+            self.assertEqual(report['quantity_delta'],-1)
+            self.assertEqual(report['incoming_items'],2)
+            self.assertFalse(report['applied'])
+            self.assertEqual((a.read_bytes(),b.read_bytes()),before)
     def test_valid(self):
         self.assertEqual(parse_snapshot(fixture([("ABC",0),("DEF",42)])),{"ABC":0,"DEF":42})
     def test_duplicate(self):
@@ -101,10 +112,29 @@ class Checks(unittest.TestCase):
         self.assertEqual(r["missing"],["B"]);self.assertFalse(r["applied"])
         self.assertEqual(a,{"A":1,"B":3})
 
+def compare_files(reference,incoming):
+    # Fictional contract only; bounded reads from trusted local files.
+    def load(path):
+        with Path(path).open('rb') as source:
+            return parse_snapshot(source.read(MAX_XML+1))
+    a,b=load(reference),load(incoming)
+    report=reconcile(a,b)
+    report['reference_items']=len(a)
+    report['incoming_items']=len(b)
+    report['quantity_delta']=sum(b.values())-sum(a.values())
+    return report
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode",choices=["demo","self-test"])
+    parser.add_argument("mode",choices=["demo","self-test","compare"])
+    parser.add_argument("reference",nargs="?")
+    parser.add_argument("incoming",nargs="?")
     args=parser.parse_args()
+    if args.mode=="compare":
+        if not args.reference or not args.incoming:parser.error("compare requires two fictional XML snapshot files")
+        try:print(json.dumps(compare_files(args.reference,args.incoming),indent=2));return 0
+        except (OSError,ValueError) as e:print("Comparison stopped: "+str(e),file=sys.stderr);return 2
+    if args.reference or args.incoming:parser.error("Unexpected file arguments")
     if args.mode=="demo":return demo()
     return 0 if unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(Checks)).wasSuccessful() else 2
 
